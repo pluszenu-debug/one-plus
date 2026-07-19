@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MONY PAY</title>
+    <style>
+        body { font-family: sans-serif; background: #0a192f; color: white; margin: 0; padding: 20px; }
+        .card { background: #1c1c1c; padding: 20px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #333; }
+        .btn { border: none; padding: 15px; border-radius: 10px; width: 100%; cursor: pointer; font-weight: bold; margin-top: 10px; color: white; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; background: #333; color: white; border: none; box-sizing: border-box; }
+        .nav-btn { background: #333; flex: 1; padding: 12px; border-radius: 8px; cursor: pointer; border: 1px solid #555; color: white; }
+        .active-nav { background: #27ae60 !important; }
+        .pkg { background: linear-gradient(45deg, #1a2a6c, #b21f1f); padding: 15px; border-radius: 10px; margin-bottom: 10px; }
+        .grid-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .error-text { color: #e74c3c; font-size: 14px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<!-- Login Section -->
+<div id="login-sec">
+    <h2 style="text-align:center;">MONY PAY LOGIN</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="pass" placeholder="Password">
+    <input type="password" id="cpass" placeholder="Confirm Password">
+    <div id="login-error" class="error-text"></div>
+    <button class="btn" style="background:#27ae60;" onclick="login()">Confirm</button>
+</div>
+
+<!-- Main App -->
+<div id="main-app" style="display:none;">
+    <h1 style="text-align:center;">MONY PAY</h1>
+    <button class="btn" style="background:#f39c12;" id="bal">My Balance: 0 ETB</button>
+    <div style="display:flex; gap:10px; margin-top:20px;">
+        <button class="nav-btn" onclick="show('withdraw')">Withdraw</button>
+        <button class="nav-btn" onclick="show('packages')">Packages</button>
+        <button class="nav-btn" onclick="show('recharge')">Recharge</button>
+    </div>
+    <div id="content" style="margin-top:20px;"></div>
+</div>
+
+<script>
+    let balance = 0;
+    let attempts = 0;
+    let codeSectionVisible = true;
+
+    function login() {
+        let p1 = document.getElementById('pass').value;
+        let p2 = document.getElementById('cpass').value;
+        if(p1 && p1 === p2) {
+            document.getElementById('login-sec').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+        } else { document.getElementById('login-error').innerText = "Passwords do not match!"; }
+    }
+
+    function show(view) {
+        let content = document.getElementById('content');
+        if(view == 'packages') {
+            content.innerHTML = '<h3>Packages</h3>' + Array.from({length:10}, (_,i) => `
+                <div class="pkg"><b>Plan ${i+1}: ${(i+1)*1000} ETB</b><br>Daily Profit: ${(i+1)*200} ETB
+                <button class="btn" id="payBtn${i}" style="background:#27ae60" onclick="pay(${(i+1)*1000}, ${i})">Pay</button></div>`).join('');
+        } else if(view == 'withdraw') {
+            content.innerHTML = `<div class="card"><h3>Withdraw</h3><p>Minimum withdrawal: 1000 ETB</p>
+                <input type="text" placeholder="Full Name"><select><option>Abyssinia</option><option>CBE</option><option>Telebirr</option><option>Awash</option><option>Dashen</option><option>Hibret</option></select><input type="text" placeholder="Account Number">
+                <div class="grid-container"><button class="btn" onclick="withdraw(1000)">1000</button><button class="btn" onclick="withdraw(2000)">2000</button><button class="btn" onclick="withdraw(3000)">3000</button><button class="btn" onclick="withdraw(4000)">4000</button><button class="btn" onclick="withdraw(5000)">5000</button><button class="btn" onclick="withdraw(6000)">6000</button></div></div>`;
+        } else {
+            content.innerHTML = `<div class="card"><h3>Bank of Abyssinia: 199288423</h3><p>Created by Abraham Amro</p>
+                <button class="btn" style="background:#3498db" id="copyBtn" onclick="copyAcc()">Copy Account</button>
+                <button class="btn" style="background:#2980b9" onclick="window.open('https://t.me/MONY_PAY_BOT', '_blank')">Send Receipt to Register</button>
+                ${codeSectionVisible ? `<div id="codeArea"><input type="text" id="codeIn" placeholder="Enter Code"><button class="btn" id="secBtn" style="background:#8e44ad" onclick="checkCode()">Secret Code</button></div>` : ''}
+                <button class="btn" style="background:#9b59b6" onclick="alert('Please pay first to start working!')">Referral Link</button>
+            </div>`;
+        }
+    }
+
+    function copyAcc() {
+        navigator.clipboard.writeText("199288423");
+        let btn = document.getElementById('copyBtn');
+        btn.innerText = "Copy Success!";
+    }
+
+    function checkCode() {
+        let val = document.getElementById('codeIn').value;
+        let btn = document.getElementById('secBtn');
+        if(val === "77h838") {
+            btn.innerText = "Processing 25s...";
+            let c = 25;
+            let t = setInterval(() => {
+                c--;
+                if(c < 0) {
+                    clearInterval(t);
+                    balance += 1000;
+                    document.getElementById('bal').innerText = "My Balance: " + balance + " ETB";
+                    codeSectionVisible = false;
+                    document.getElementById('codeArea').style.display = "none";
+                }
+            }, 1000);
+        } else {
+            attempts++;
+            if(attempts >= 3) { codeSectionVisible = false; document.getElementById('codeArea').style.display = "none"; }
+            else { btn.innerText = "Failed! Try again (" + (3-attempts) + ")"; }
+        }
+    }
+
+    function pay(price, id) {
+        if(balance >= price) {
+            balance -= price;
+            document.getElementById('bal').innerText = "My Balance: " + balance + " ETB";
+            let b = document.getElementById('payBtn'+id);
+            b.innerText = "Success";
+            setInterval(() => { balance += 200; document.getElementById('bal').innerText = "My Balance: " + balance + " ETB"; }, 86400000);
+        } else {
+            let b = document.getElementById('payBtn'+id);
+            b.innerText = "Insufficient Balance!";
+            setTimeout(() => { b.innerText = "Pay"; }, 3000);
+        }
+    }
+
+    function withdraw(amt) {
+        document.getElementById('content').innerHTML = `<div class="card"><h3>Request Pending</h3><p>Your order is processed. Please wait.</p></div>`;
+    }
+</script>
+</body>
+</html>
